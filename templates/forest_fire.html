@@ -3,114 +3,265 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0"/>
-  <title>Starter Template - Materialize</title>
+  <title>Forest Fire Detection - Natural Disaster Prediction</title>
 
   <!-- CSS  -->
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <link href="./static/css/materialize.css" type="text/css" rel="stylesheet" media="screen,projection"/>
-  <link href="./static/css2/style.css" type="text/css" rel="stylesheet" media="screen,projection"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff8dc 0%, #ffe4b5 50%, #ffd8a8 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    nav {
+      background: linear-gradient(135deg, #d4a574 0%, #c4945f 50%, #d4a574 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border-bottom: 4px solid #8b5a2b;
+    }
+
+    .container-main {
+      flex: 1;
+      padding: 40px 0;
+    }
+
+    .prediction-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      padding: 40px;
+      margin: 20px 0;
+      border: 2px solid rgba(212, 165, 116, 0.3);
+    }
+
+    .header {
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #d4a574 0%, #8b5a2b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .input-field label {
+      color: #8b5a2b !important;
+      font-weight: 600;
+    }
+
+    .input-field input {
+      border-bottom: 2px solid #d4a574 !important;
+    }
+
+    .input-field input:focus {
+      border-bottom: 2px solid #8b5a2b !important;
+      box-shadow: 0 1px 0 0 #8b5a2b !important;
+    }
+
+    .btn-predict {
+      background: linear-gradient(135deg, #d4a574 0%, #c4945f 100%) !important;
+      box-shadow: 0 8px 20px rgba(212, 165, 116, 0.4);
+      border-radius: 50px;
+      padding: 0 48px;
+      font-weight: 700;
+    }
+
+    .result-container {
+      margin-top: 40px;
+      padding: 30px;
+      border-radius: 16px;
+      background: white;
+      border: 3px solid #d4a574;
+      box-shadow: 0 8px 32px rgba(212, 165, 116, 0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .result-danger {
+      border-color: #ff6b6b;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 140, 0, 0.1) 100%);
+    }
+
+    .result-danger .result-icon {
+      color: #ff6b6b;
+    }
+
+    .result-safe {
+      border-color: #51cf66;
+      background: linear-gradient(135deg, rgba(81, 207, 102, 0.1) 0%, rgba(76, 140, 85, 0.1) 100%);
+    }
+
+    .result-safe .result-icon {
+      color: #51cf66;
+    }
+
+    .result-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+
+    .result-message {
+      font-size: 1.2rem;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+  </style>
 </head>
 
 <body>
-  <nav class="light-blue lighten-1" role="navigation">
-    <div class="nav-wrapper container"><a id="logo-container" href="#" class="brand-logo">Logo</a>
+  <nav role="navigation">
+    <div class="nav-wrapper container">
+      <a id="logo-container" href="/" class="brand-logo">🌍 Disaster Prediction</a>
       <ul class="right hide-on-med-and-down">
-        <li><a href="#">Navbar Link</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
       </ul>
-
       <ul id="nav-mobile" class="sidenav">
-        <li><a href="#">Navbar Link</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
       </ul>
       <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
     </div>
   </nav>
 
-
-  <div class="section no-pad-bot" id="index-banner">
+  <div class="container-main">
     <div class="container">
-      <br><br>
-      <h1 class="header center orange-text">Forest Fire Prevention</h1>
-      <div class="row center">
-        <h5 class="header col s12 light">Predict the probability of Forest-Fire Occurence
-        <br>
-        </h5>
-      </div>
+      <h1 class="header center">🔥 Forest Fire Prevention</h1>
+      <h5 class="center" style="color: #666; margin-bottom: 40px;">Predict the probability of forest fire occurrence</h5>
 
-              <div class="row">
-    <form action='/predict' method="post" class="col s12">
-      <div class="row">
-        <div class="input-field col s4">
-            <label for="first_name"><b>Temperature</b></label>
-            <br>
-          <input placeholder="Temperature in Celsius" name="Temperature" id="first_name" type="text" class="validate">
+      <div class="prediction-card">
+        <form action='/predict/forest-fire' method="post">
+          <div class="row">
+            <div class="input-field col s12 m4">
+              <input placeholder="e.g., 35" name="Temperature" id="temperature" type="number" required>
+              <label for="temperature">🌡️ Temperature (°C)</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <input id="oxygen" name="Oxygen" placeholder="e.g., 21" type="number" required>
+              <label for="oxygen">💨 Oxygen (ppm)</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <input id="humidity" name="Humidity" placeholder="e.g., 45" type="number" required>
+              <label for="humidity">💧 Humidity (%)</label>
+            </div>
+          </div>
+
+          <div class="row center" style="margin-top: 30px;">
+            <button type="submit" class="btn-large waves-effect waves-light btn-predict">
+              <i class="material-icons left">whatshot</i>
+              Predict Fire Risk
+            </button>
+          </div>
+        </form>
+
+        {% if pred %}
+        <div class="result-container {% if 'Danger' in pred or 'WARNING' in pred %}result-danger{% else %}result-safe{% endif %} center">
+          <div class="result-icon">
+            {% if 'Danger' in pred or 'WARNING' in pred %}
+            🔥
+            {% else %}
+            ✅
+            {% endif %}
+          </div>
+          <div class="result-text">{{ pred|replace('\n', '<br>')|safe }}</div>
+          {% if bhai %}
+          <div class="result-message">
+            <strong>{{ bhai }}</strong>
+          </div>
+          {% endif %}
         </div>
-        <div class="input-field col s4">
-
-          <label for="last_name"><b>Oxygen </b></label>
-            <br>
-          <input id="last_name" name="Oxygen" placeholder="Oxygen content in ppm"  type="text" class="validate">
-
-        </div>
-
-        <div class="input-field col s4">
-            <label for="_name"><b>Humidity</b></label>
-            <br>
-          <input id="_name" name="Humidity" placeholder="Humidity %" type="text" class="validate">
-
-        </div>
-
+        {% endif %}
       </div>
-
-      <div class="row center">
-
-          <button type="submit" class="btn-large waves-effect waves-light orange">Predict Probability</button>
-      </div>
-    </form>
-      </div>
-
-      <br>
-        {{pred}}<br>
-
     </div>
   </div>
 
+  <footer class="page-footer" style="background: linear-gradient(135deg, #2d5016 0%, #1f3a10 50%, #2d5016 100%); border-top: 4px solid #8b5a2b;">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">Forest Fire Prediction</h5>
+          <p style="color: #e8dcc8;">Using machine learning to predict forest fire risks based on environmental parameters.</p>
+        </div>
+        <div class="col l6 s12">
+          <h5 class="white-text">Quick Links</h5>
+          <ul>
+            <li><a style="color: #d4a574;" href="/">Home</a></li>
+            <li><a style="color: #d4a574;" href="/earthquake">Earthquake</a></li>
+            <li><a style="color: #d4a574;" href="/flood">Flood</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright" style="background: rgba(0,0,0,0.2);">
+      <div class="container center">Natural Disaster Prediction System © 2024</div>
+    </div>
+  </footer>
 
-    <br><br>
-  </div>
-  </div>>
+  <script src="https://code.jquery.com/jquery-2.1.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var elems = document.querySelectorAll('.sidenav');
+      M.Sidenav.init(elems);
+    });
+  </script>
+</body>
+</html>
+
 
   <footer class="page-footer orange">
     <div class="container">
       <div class="row">
         <div class="col l6 s12">
-          <h5 class="white-text">Company Bio</h5>
-          <p class="grey-text text-lighten-4">We are a team of college students working on this project like it's our full time job. Any amount would help support and continue development on this project and is greatly appreciated.</p>
-
-
+          <h5 class="white-text">About Forest Fire Prediction</h5>
+          <p class="grey-text text-lighten-4">This system uses Logistic Regression to predict the probability of forest fire occurrence based on environmental parameters including temperature, humidity, and oxygen content. Early prediction helps in fire prevention and disaster preparedness.</p>
         </div>
         <div class="col l3 s12">
-          <h5 class="white-text">Settings</h5>
+          <h5 class="white-text">Quick Links</h5>
           <ul>
-            <li><a class="white-text" href="#!">Link 1</a></li>
-            <li><a class="white-text" href="#!">Link 2</a></li>
-            <li><a class="white-text" href="#!">Link 3</a></li>
-            <li><a class="white-text" href="#!">Link 4</a></li>
+            <li><a class="white-text" href="/">Home</a></li>
+            <li><a class="white-text" href="/earthquake">Earthquake</a></li>
+            <li><a class="white-text" href="/flood">Flood Detection</a></li>
           </ul>
         </div>
         <div class="col l3 s12">
-          <h5 class="white-text">Connect</h5>
+          <h5 class="white-text">Model Info</h5>
           <ul>
-            <li><a class="white-text" href="#!">Link 1</a></li>
-            <li><a class="white-text" href="#!">Link 2</a></li>
-            <li><a class="white-text" href="#!">Link 3</a></li>
-            <li><a class="white-text" href="#!">Link 4</a></li>
+            <li><a class="white-text" href="#">Algorithm: Logistic Regression</a></li>
+            <li><a class="white-text" href="#">Parameters: 3 inputs</a></li>
+            <li><a class="white-text" href="#">Output: Probability (0-1)</a></li>
           </ul>
         </div>
       </div>
     </div>
     <div class="footer-copyright">
       <div class="container">
-      Made by <a class="orange-text text-lighten-3" href="http://materializecss.com">Materialize</a>
+      Made for Natural Disaster Prediction
       </div>
     </div>
   </footer>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0"/>
+  <title>Earthquake Forecasting - Natural Disaster Prediction</title>
+
+  <!-- CSS  -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5e6d3 0%, #e8d5c4 50%, #f5e6d3 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    nav {
+      background: linear-gradient(135deg, #8b6914 0%, #b8860b 50%, #8b6914 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border-bottom: 4px solid #654321;
+    }
+    .container-main {
+      flex: 1;
+      padding: 40px 0;
+    }
+    .prediction-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      padding: 40px;
+      margin: 20px 0;
+      border: 2px solid rgba(184, 134, 11, 0.3);
+    }
+    .header {
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #b8860b 0%, #654321 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .input-field label {
+      color: #654321 !important;
+      font-weight: 600;
+    }
+    .input-field input {
+      border-bottom: 2px solid #b8860b !important;
+    }
+    .input-field input:focus {
+      border-bottom: 2px solid #654321 !important;
+      box-shadow: 0 1px 0 0 #654321 !important;
+    }
+    .btn-predict {
+      background: linear-gradient(135deg, #b8860b 0%, #a0741d 100%) !important;
+      box-shadow: 0 8px 20px rgba(184, 134, 11, 0.4);
+      border-radius: 50px;
+      padding: 0 48px;
+      font-weight: 700;
+    }
+    .result-container {
+      margin-top: 40px;
+      padding: 30px;
+      border-radius: 16px;
+      background: white;
+      border: 3px solid #b8860b;
+      box-shadow: 0 8px 32px rgba(184, 134, 11, 0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+    .result-danger {
+      border-color: #ff6b6b;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 140, 0, 0.1) 100%);
+    }
+    .result-danger .result-icon { color: #ff6b6b; }
+    .result-safe {
+      border-color: #51cf66;
+      background: linear-gradient(135deg, rgba(81, 207, 102, 0.1) 0%, rgba(76, 140, 85, 0.1) 100%);
+    }
+    .result-safe .result-icon { color: #51cf66; }
+    .result-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <nav role="navigation">
+    <div class="nav-wrapper container">
+      <a id="logo-container" href="/" class="brand-logo">🌍 Disaster Prediction</a>
+      <ul class="right hide-on-med-and-down">
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
+      </ul>
+      <ul id="nav-mobile" class="sidenav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
+      </ul>
+      <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+    </div>
+  </nav>
+
+  <div class="container-main">
+    <div class="container">
+      <h1 class="header center">📍 Earthquake Forecasting</h1>
+      <h5 class="center" style="color: #666; margin-bottom: 40px;">Predict earthquake magnitude based on seismic data</h5>
+
+      <div class="prediction-card">
+        <form action='/predict/earthquake' method="post">
+          <div class="row">
+            <div class="input-field col s12 m6">
+              <input placeholder="e.g., 5.2" name="magnitude" id="magnitude" type="number" step="0.1" required>
+              <label for="magnitude">📊 Magnitude</label>
+            </div>
+            <div class="input-field col s12 m6">
+              <input id="depth" name="depth" placeholder="e.g., 15" type="number" step="0.1" required>
+              <label for="depth">🌊 Depth (km)</label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="input-field col s12 m4">
+              <input id="nst" name="nst" placeholder="e.g., 50" type="number" required>
+              <label for="nst">📡 NST (Stations)</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <input id="gap" name="gap" placeholder="e.g., 120" type="number" step="0.1" required>
+              <label for="gap">📐 Gap (degrees)</label>
+            </div>
+            <div class="input-field col s12 m4">
+              <input id="rms" name="rms" placeholder="e.g., 0.45" type="number" step="0.01" required>
+              <label for="rms">📈 RMS</label>
+            </div>
+          </div>
+
+          <div class="row center" style="margin-top: 30px;">
+            <button type="submit" class="btn-large waves-effect waves-light btn-predict">
+              <i class="material-icons left">blur_on</i>
+              Predict Earthquake Magnitude
+            </button>
+          </div>
+        </form>
+
+        {% if pred %}
+        <div class="result-container {% if 'WARNING' in pred %}result-danger{% else %}result-safe{% endif %} center">
+          <div class="result-icon">
+            {% if 'WARNING' in pred %}
+            ⚠️
+            {% else %}
+            📊
+            {% endif %}
+          </div>
+          <div class="result-text">{{ pred }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer" style="background: linear-gradient(135deg, #2d5016 0%, #1f3a10 50%, #2d5016 100%); border-top: 4px solid #654321;">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">Earthquake Forecasting</h5>
+          <p style="color: #e8dcc8;">Predicting earthquake magnitude using seismic data from the Hindu Kush Mountain region.</p>
+        </div>
+        <div class="col l6 s12">
+          <h5 class="white-text">Quick Links</h5>
+          <ul>
+            <li><a style="color: #d4a574;" href="/">Home</a></li>
+            <li><a style="color: #d4a574;" href="/forest-fire">Forest Fire</a></li>
+            <li><a style="color: #d4a574;" href="/flood">Flood</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright" style="background: rgba(0,0,0,0.2);">
+      <div class="container center">Natural Disaster Prediction System © 2024</div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-2.1.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var elems = document.querySelectorAll('.sidenav');
+      M.Sidenav.init(elems);
+    });
+  </script>
+</body>
+</html>
+      <a id="logo-container" href="/" class="brand-logo">Natural Disaster Prediction</a>
+      <ul class="right hide-on-med-and-down">
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
+      </ul>
+
+      <ul id="nav-mobile" class="sidenav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/forest-fire">Forest Fire</a></li>
+        <li><a href="/earthquake">Earthquake</a></li>
+        <li><a href="/flood">Flood</a></li>
+      </ul>
+      <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+    </div>
+  </nav>
+
+  <div class="container-main">
+    <div class="section no-pad-bot" id="index-banner">
+      <div class="container">
+        <br><br>
+        <h1 class="header center deep-orange-text">Earthquake Forecasting</h1>
+        <div class="row center">
+          <h5 class="header col s12 light">Predict earthquake magnitude based on seismic data from the Hindu Kush Mountain region
+          <br>
+          </h5>
+        </div>
+
+        <div class="row">
+          <form action='/predict/earthquake' method="post" class="col s12">
+            <div class="row">
+              <div class="input-field col s12 m6">
+                <label for="magnitude"><b>Magnitude</b></label>
+                <br>
+                <input placeholder="Magnitude (e.g., 5.2)" name="magnitude" id="magnitude" type="number" step="0.1" class="validate">
+              </div>
+              <div class="input-field col s12 m6">
+                <label for="depth"><b>Depth (km)</b></label>
+                <br>
+                <input id="depth" name="depth" placeholder="Depth in kilometers" type="number" step="0.1" class="validate">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="input-field col s12 m6">
+                <label for="nst"><b>NST (Number of Stations)</b></label>
+                <br>
+                <input id="nst" name="nst" placeholder="Number of stations reporting" type="number" class="validate">
+              </div>
+              <div class="input-field col s12 m6">
+                <label for="gap"><b>Gap (degrees)</b></label>
+                <br>
+                <input id="gap" name="gap" placeholder="Azimuthal gap in degrees" type="number" step="0.1" class="validate">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="input-field col s12">
+                <label for="rms"><b>RMS (Root Mean Square)</b></label>
+                <br>
+                <input id="rms" name="rms" placeholder="RMS travel time residuals" type="number" step="0.01" class="validate">
+              </div>
+            </div>
+
+            <div class="row center">
+              <button type="submit" class="btn-large waves-effect waves-light deep-orange">Predict Earthquake Magnitude</button>
+            </div>
+          </form>
+        </div>
+
+        <br>
+        <div class="row center">
+          <h5>{{pred}}</h5>
+        </div>
+        <br>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer footer-custom">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">About Earthquake Prediction</h5>
+          <p class="grey-text text-lighten-4">This model uses past seismic events data from the Hindu Kush Mountain region to predict future earthquakes. The dataset contains 14,698 records with 22 features, and we use relevant columns such as magnitude, depth, number of stations, azimuthal gap, and RMS for accurate predictions.</p>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Quick Links</h5>
+          <ul>
+            <li><a class="white-text" href="/">Home</a></li>
+            <li><a class="white-text" href="/forest-fire">Forest Fire</a></li>
+            <li><a class="white-text" href="/flood">Flood Detection</a></li>
+          </ul>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Model Info</h5>
+          <ul>
+            <li><a class="white-text" href="#">Algorithm: Regression</a></li>
+            <li><a class="white-text" href="#">Region: Hindu Kush</a></li>
+            <li><a class="white-text" href="#">Records: 14,698</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <div class="container">
+      Made for Natural Disaster Prediction
+      </div>
+    </div>
+  </footer>
+
+  <!--  Scripts-->
+  <script src="https://code.jquery.com/jquery-2.1.1.min.js"></script>
+  <script src="./static/js/materialize.js"></script>
+  <script src="./static/js/init.js"></script>
+
+</body>
+</html>

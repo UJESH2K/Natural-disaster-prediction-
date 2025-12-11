@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0"/>
+  <title>Natural Disaster Prediction System</title>
+
+  <!-- CSS  -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="./static/css/materialize.css" type="text/css" rel="stylesheet" media="screen,projection"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f1e8 0%, #e8dcc8 50%, #f5f1e8 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background elements */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(139, 90, 43, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(76, 140, 85, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+      animation: drift 20s infinite ease-in-out;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, -30px); }
+    }
+
+    nav {
+      background: linear-gradient(135deg, #2d5016 0%, #3d6b21 50%, #2d5016 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border-bottom: 4px solid #8b5a2b;
+    }
+
+    nav .brand-logo {
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    nav a {
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    nav a:hover {
+      color: #d4a574 !important;
+      text-shadow: 0 0 10px rgba(212, 165, 116, 0.5);
+    }
+
+    .container-main {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    #index-banner {
+      background: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(245,241,232,0.9) 100%);
+      padding: 60px 0;
+      position: relative;
+    }
+
+    .header {
+      position: relative;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header.center {
+      background: linear-gradient(135deg, #8b5a2b 0%, #d4a574 50%, #8b5a2b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2.8rem;
+    }
+
+    .light {
+      color: #4a4a4a;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .row {
+      margin-bottom: 30px;
+    }
+
+    .card {
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(139, 90, 43, 0.2);
+      height: 100%;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      position: relative;
+      background: white;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.6s ease;
+      z-index: 1;
+    }
+
+    .card:hover::before {
+      left: 100%;
+    }
+
+    .card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+      border-color: rgba(139, 90, 43, 0.5);
+    }
+
+    .card-content {
+      padding: 32px 24px;
+      text-align: center;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-content.white-text {
+      color: white;
+      padding: 40px 24px;
+    }
+
+    .card-content.white-text.orange {
+      background: linear-gradient(135deg, #d4a574 0%, #c4945f 50%, #b8865a 100%);
+      border-top: 5px solid #8b5a2b;
+    }
+
+    .card-content.white-text.deep-orange {
+      background: linear-gradient(135deg, #8b6914 0%, #b8860b 50%, #a0741d 100%);
+      border-top: 5px solid #654321;
+    }
+
+    .card-content.white-text.blue {
+      background: linear-gradient(135deg, #4a7c59 0%, #5a9c6f 50%, #4a8c6f 100%);
+      border-top: 5px solid #2d5016;
+    }
+
+    .card-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .card-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .card-action {
+      padding: 20px 0;
+      border-top: 1px solid rgba(212, 165, 116, 0.3);
+      background: rgba(0,0,0,0.02);
+    }
+
+    .card-action a {
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 6px;
+    }
+
+    .card:nth-child(1) .card-action a:hover {
+      background: rgba(212, 165, 116, 0.2);
+      padding: 8px 24px;
+    }
+
+    .card:nth-child(2) .card-action a:hover {
+      background: rgba(184, 134, 11, 0.2);
+      padding: 8px 24px;
+    }
+
+    .card:nth-child(3) .card-action a:hover {
+      background: rgba(74, 124, 89, 0.2);
+      padding: 8px 24px;
+    }
+
+    .disaster-card {
+      height: 100%;
+    }
+
+    /* Description paragraph styling */
+    .card-content p {
+      line-height: 1.8;
+      font-size: 15px;
+      color: inherit;
+      opacity: 0.95;
+      margin-bottom: 0;
+    }
+
+    .footer-custom {
+      background: linear-gradient(135deg, #2d5016 0%, #1f3a10 50%, #2d5016 100%);
+      color: #f5f1e8;
+      border-top: 4px solid #8b5a2b;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+    }
+
+    .footer-custom h5 {
+      color: #d4a574;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #d4a574;
+      padding-bottom: 8px;
+    }
+
+    .footer-custom .grey-text {
+      color: #e8dcc8 !important;
+      line-height: 1.8;
+    }
+
+    .footer-custom a {
+      color: #d4a574;
+      transition: all 0.3s ease;
+    }
+
+    .footer-custom a:hover {
+      color: #e8dcc8;
+      text-shadow: 0 0 10px rgba(212, 165, 116, 0.3);
+    }
+
+    .footer-copyright {
+      background: rgba(0,0,0,0.2);
+      color: #d4a574;
+      border-top: 1px solid rgba(212, 165, 116, 0.3);
+    }
+
+    /* Responsive design */
+    @media only screen and (max-width: 992px) {
+      .header.center {
+        font-size: 2.2rem;
+      }
+      .card-icon {
+        font-size: 56px;
+      }
+    }
+
+    @media only screen and (max-width: 600px) {
+      .header.center {
+        font-size: 1.8rem;
+      }
+      .card-title {
+        font-size: 20px;
+      }
+      .card-icon {
+        font-size: 48px;
+      }
+      .card-content {
+        padding: 24px 16px;
+      }
+      #index-banner {
+        padding: 40px 0;
+      }
+    }
+
+    /* Hover effects for better interactivity */
+    .card:nth-child(1):hover {
+      border-color: #d4a574;
+    }
+
+    .card:nth-child(2):hover {
+      border-color: #b8860b;
+    }
+
+    .card:nth-child(3):hover {
+      border-color: #5a9c6f;
+    }
+
+    /* Smooth scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Text selection color - natural theme */
+    ::selection {
+      background: #d4a574;
+      color: white;
+    }
+
+    ::-moz-selection {
+      background: #d4a574;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="orange" role="navigation">
+    <div class="nav-wrapper container">
+      <a id="logo-container" href="/" class="brand-logo">Natural Disaster Prediction</a>
+      <ul class="right hide-on-med-and-down">
+        <li><a href="/">Home</a></li>
+      </ul>
+      <ul id="nav-mobile" class="sidenav">
+        <li><a href="/">Home</a></li>
+      </ul>
+      <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+    </div>
+  </nav>
+
+  <div class="container-main">
+    <div class="section no-pad-bot" id="index-banner">
+      <div class="container">
+        <br><br>
+        <h1 class="header center orange-text">Natural Disaster Prediction System</h1>
+        <div class="row center">
+          <h5 class="header col s12 light">Predict and identify potential natural disasters including floods, wildfires, and earthquakes</h5>
+        </div>
+        <br><br>
+
+        <div class="row">
+          <!-- Forest Fire Card -->
+          <div class="col s12 m4">
+            <div class="card disaster-card">
+              <div class="card-content white-text orange">
+                <div class="card-icon">
+                  <i class="material-icons" style="font-size: 48px;">local_fire_department</i>
+                </div>
+                <span class="card-title">Forest Fire Detection</span>
+                <p>Predict the probability of forest fire occurrence based on environmental factors like temperature, humidity, and oxygen content.</p>
+              </div>
+              <div class="card-action">
+                <a href="/forest-fire" class="orange-text text-lighten-2">Go to Prediction</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Earthquake Card -->
+          <div class="col s12 m4">
+            <div class="card disaster-card">
+              <div class="card-content white-text deep-orange">
+                <div class="card-icon">
+                  <i class="material-icons" style="font-size: 48px;">blur_on</i>
+                </div>
+                <span class="card-title">Earthquake Forecasting</span>
+                <p>Predict earthquake magnitude based on seismic data from the Hindu Kush Mountain region using historical earthquake records.</p>
+              </div>
+              <div class="card-action">
+                <a href="/earthquake" class="deep-orange-text text-lighten-2">Go to Prediction</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flood Card -->
+          <div class="col s12 m4">
+            <div class="card disaster-card">
+              <div class="card-content white-text blue">
+                <div class="card-icon">
+                  <i class="material-icons" style="font-size: 48px;">water</i>
+                </div>
+                <span class="card-title">Flood Detection</span>
+                <p>Detect flooding from images using deep learning techniques with MobileNet CNN fine-tuned for flood detection.</p>
+              </div>
+              <div class="card-action">
+                <a href="/flood" class="blue-text text-lighten-2">Go to Prediction</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <br><br>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer footer-custom">
+    <div class="container">
+      <div class="row">
+        <div class="col l6 s12">
+          <h5 class="white-text">About This Project</h5>
+          <p class="grey-text text-lighten-4">This is a comprehensive natural disaster prediction system that utilizes AI algorithms and machine learning models to predict and identify potential natural disasters such as floods, wildfires, and earthquakes. The system provides early warnings to assist in disaster preparedness and response efforts.</p>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Disaster Types</h5>
+          <ul>
+            <li><a class="white-text" href="/forest-fire">Forest Fire</a></li>
+            <li><a class="white-text" href="/earthquake">Earthquake</a></li>
+            <li><a class="white-text" href="/flood">Flood Detection</a></li>
+          </ul>
+        </div>
+        <div class="col l3 s12">
+          <h5 class="white-text">Technologies Used</h5>
+          <ul>
+            <li><a class="white-text" href="#">Flask</a></li>
+            <li><a class="white-text" href="#">Scikit-learn</a></li>
+            <li><a class="white-text" href="#">TensorFlow/Keras</a></li>
+            <li><a class="white-text" href="#">Materialize CSS</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <div class="container">
+      Natural Disaster Prediction System &copy; 2024
+      </div>
+    </div>
+  </footer>
+
+  <!--  Scripts-->
+  <script src="https://code.jquery.com/jquery-2.1.1.min.js"></script>
+  <script src="./static/js/materialize.js"></script>
+  <script src="./static/js/init.js"></script>
+
+</body>
+</html>
